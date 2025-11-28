@@ -1,5 +1,7 @@
 package com.example.firstSpringProject.controller;
 
+import static java.lang.String.format;
+
 import com.example.firstSpringProject.exception.ResourceNotFoundException;
 import com.example.firstSpringProject.model.Student;
 import com.example.firstSpringProject.repository.StudentRepository;
@@ -10,10 +12,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+public class StudentController {
+
+    private static final String STUDENT_NOT_FOUND_MSG = "Student not found with id: %d";
+
 @CrossOrigin("*")
 @RestController
 @RequestMapping("/api/v1/students")
 public class StudentController {
+
 
     private final StudentRepository studentRepository;
 
@@ -22,10 +29,12 @@ public class StudentController {
         this.studentRepository = studentRepository;
     }
 
+
     @GetMapping
     public List<Student> getAllStudents() {
         return studentRepository.findAll();
     }
+
 
     @PostMapping
     public ResponseEntity<Student> createStudent(@Valid @RequestBody Student student) {
@@ -33,17 +42,19 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdStudent);
     }
 
+
     @GetMapping("{id}")
     public ResponseEntity<Student> getStudentById(@PathVariable long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(format(STUDENT_NOT_FOUND_MSG, id)));
         return ResponseEntity.ok(student);
     }
+
 
     @PutMapping("{id}")
     public ResponseEntity<Student> updateStudent(@PathVariable long id, @Valid @RequestBody Student studentDetails) {
         Student updateStudent = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(format(STUDENT_NOT_FOUND_MSG, id)));
 
         updateStudent.setFirstName(studentDetails.getFirstName());
         updateStudent.setLastName(studentDetails.getLastName());
@@ -60,7 +71,7 @@ public class StudentController {
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(format(STUDENT_NOT_FOUND_MSG, id)));
 
         studentRepository.delete(student);
 
